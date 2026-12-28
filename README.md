@@ -1,27 +1,52 @@
 # Optimization Service
 
-Given demand, solar production and prices for the next few intervals, this API decides when to charge the vehicles and when to use the battery. It returns power schedules that you can pass straight to [Simulation](https://github.com/rishitank1805/simulation-service#readme).
+The Optimization Service works out when to charge electric vehicles and when to charge or discharge a site’s battery. Its goal is to keep the electricity bill as low as possible while getting each vehicle ready on time and keeping the battery within its limits.
 
-## Run locally
+You send the site’s expected power use, solar generation, electricity prices, battery details and vehicle charging needs. The service returns a schedule for each 15-minute interval. You can pass that schedule to [Simulation](https://github.com/rishitank1805/simulation-service#readme) to see what it would cost.
 
-Use Python 3.12 or newer and a shell such as Bash or Zsh. Django and Django REST Framework serve the API. SciPy’s mixed-integer solver uses NumPy arrays. You can start the server, check its health and run tests with the other services stopped. See [requirements.txt](requirements.txt) for package versions.
+## Local setup
+
+You’ll need Git, Python 3.12 or newer and a terminal running Bash or Zsh. The default setup uses SQLite.
+
+### 1. Get the code
+
+If you already have the repository, open its directory and skip to step 2.
 
 ```bash
 git clone https://github.com/rishitank1805/optimization-service.git
 cd optimization-service
+```
+
+### 2. Install the dependencies and set up the database
+
+Django and Django REST Framework serve the API. SciPy’s mixed-integer solver uses NumPy arrays. The packages are listed in [requirements.txt](requirements.txt).
+
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python manage.py migrate
+```
+
+### 3. Start the server
+
+Run this from the repository directory each time you want to start the service.
+
+```bash
+source .venv/bin/activate
 python manage.py runserver
 ```
 
-On later starts, activate the environment and run `python manage.py runserver` from the repository directory. The default port is `8006`. In a second terminal, try `GET /health/` without a token.
+### 4. Check that it’s running
+
+Leave the server running and open a second terminal. You can check the service on port `8006` even when the other services are stopped.
 
 ```bash
 BASE=http://127.0.0.1:8006
 curl -sS "$BASE/health/"
 ```
+
+You should see this response.
 
 ```json
 {"service": "optimization"}
